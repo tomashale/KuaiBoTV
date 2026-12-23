@@ -32,9 +32,46 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build release APK (unsigned)
+      - name: Prepare signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "Using keystore from repository secrets."
+          else
+            # No secrets configured: generate a throwaway keystore so the
+            # release APK is signed and directly installable. Note: each
+            # build then has a different signature, so updates require
+            # uninstalling the previous build. Configure the four secrets
+            # above for a stable signature across releases.
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/release.keystore" \
+              -alias kuaibotv -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass kuaibotv -keypass kuaibotv \
+              -dname "CN=KuaiBoTV, O=KuaiBoTV, C=CN"
+            echo "KEYSTORE_PASSWORD=kuaibotv" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=kuaibotv" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=kuaibotv" >> "$GITHUB_ENV"
+            echo "Generated throwaway keystore (no secrets configured)."
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_PASSWORD" ]; then echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"; fi
+          if [ -n "$KEY_ALIAS" ]; then echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"; fi
+          if [ -n "$KEY_PASSWORD" ]; then echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"; fi
+
+      - name: Build release APK (auto-signed)
         working-directory: KuaiBoTV_android
         run: gradle assembleRelease --stacktrace
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          for apk in KuaiBoTV_android/app/build/outputs/apk/release/*.apk; do
+            "$APKSIGNER" verify --verbose "$apk" | head -5
+          done
 
       - name: Show APK size
         run: ls -lh KuaiBoTV_android/app/build/outputs/apk/release/

@@ -21,10 +21,25 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            // CI injects these via environment variables. When the repo has
+            // KEYSTORE_BASE64/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD
+            // secrets they are used; otherwise the workflow generates a
+            // throwaway keystore so the APK is still signed and installable.
+            val ksPath = System.getenv("KEYSTORE_PATH")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("KEY_ALIAS") ?: "kuaibotv"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Unsigned release APK (no signingConfig) for direct install /
-            // user self-signing, per project policy.
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
