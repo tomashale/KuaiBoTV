@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,13 +26,15 @@ jobs:
 
       - name: Generate Xcode project
         working-directory: KuaiBoTV_apple_core
-        run: xcodegen generate
+        run: |
+          xcodegen generate
+          xcodebuild -list -project KuaiBoTV.xcodeproj
 
       # Unsigned build on purpose: the user self-signs the IPA.
       - name: Build iOS app (unsigned)
         working-directory: KuaiBoTV_apple_core
         run: |
-          xcodebuild -project KuaiBoTV.xcodeproj -scheme KuaiBoTV \
+          xcodebuild -project KuaiBoTV.xcodeproj -scheme KuaiBoTV_iOS \
             -destination 'generic/platform=iOS' \
             -configuration Release \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
@@ -51,7 +53,7 @@ jobs:
       - name: Build macOS app (unsigned)
         working-directory: KuaiBoTV_apple_core
         run: |
-          xcodebuild -project KuaiBoTV.xcodeproj -scheme KuaiBoTV \
+          xcodebuild -project KuaiBoTV.xcodeproj -scheme KuaiBoTV_macOS \
             -destination 'generic/platform=macOS' \
             -configuration Release \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
