@@ -1,0 +1,55 @@
+name: Android Build
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches:
+      - main
+    paths:
+      - "KuaiBoTV_android/**"
+      - ".github/workflows/android-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build release APK (unsigned)
+        working-directory: KuaiBoTV_android
+        run: gradle assembleRelease --stacktrace
+
+      - name: Show APK size
+        run: ls -lh KuaiBoTV_android/app/build/outputs/apk/release/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KuaiBoTV-android
+          path: KuaiBoTV_android/app/build/outputs/apk/release/*.apk
+
+      - name: Publish to unified tag release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: KuaiBoTV_android/app/build/outputs/apk/release/*.apk
