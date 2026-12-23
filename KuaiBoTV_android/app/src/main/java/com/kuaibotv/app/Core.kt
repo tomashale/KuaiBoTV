@@ -4,7 +4,7 @@ import java.security.MessageDigest
 
 /**
  * Kotlin port of the Rust shared core's parsing/classification rules
- * (KuaiBoTV/src/*.rs). Keep behavior in sync with the core crate.
+ * (Rust core crate). Keep behavior in sync with the core crate.
  */
 data class Channel(
     val name: String,
