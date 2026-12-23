@@ -1,0 +1,8 @@
+[package]
+name = "kuaibo_core"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "kuaibo_core"
+path = "src/lib.rs"

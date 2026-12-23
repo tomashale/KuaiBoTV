@@ -1,0 +1,16 @@
+/target/
+**/build/
+.gradle/
+local.properties
+DerivedData/
+*.xcarchive
+*.ipa
+*.apk
+*.aab
+*.msix
+*.msixbundle
+bin/
+obj/
+.vs/
+.idea/
+.DS_Store
