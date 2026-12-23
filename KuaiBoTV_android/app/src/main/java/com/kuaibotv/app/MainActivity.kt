@@ -105,25 +105,25 @@ class MainActivity : AppCompatActivity() {
     // ---------- data ----------
 
     private fun visibleChannels(): List<Channel> =
-        if (currentGroup == null) channels else channels.filter { it.group == currentGroup }
+        if (currentGroup == null) channels else channels.filter { ch: Channel -> ch.group == currentGroup }
 
     private fun showGroup(group: String) {
         currentGroup = group
         titleView.text = "KuaiBoTV · $group"
-        channelList.adapter = channelAdapter(visibleChannels().map { it.name })
+        channelList.adapter = channelAdapter(visibleChannels().map { ch: Channel -> ch.name })
         channelList.requestFocus()
     }
 
     private fun applyChannels(list: List<Channel>) {
         Classifier.classifyAll(list)
         channels = list
-        groups = list.map { it.group }.distinct()
+        groups = list.map { ch: Channel -> ch.group }.distinct()
         groupList.adapter = channelAdapter(groups)
         if (groups.isNotEmpty()) {
             val first = groups.firstOrNull { it != Classifier.GROUP_ADULT } ?: groups.first()
             currentGroup = first
             titleView.text = "KuaiBoTV · $first"
-            channelList.adapter = channelAdapter(visibleChannels().map { it.name })
+            channelList.adapter = channelAdapter(visibleChannels().map { ch: Channel -> ch.name })
         }
         groupList.requestFocus()
     }

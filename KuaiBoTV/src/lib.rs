@@ -14,3 +14,17 @@ pub mod xmltv;
 pub mod xtream;
 
 pub use model::{Channel, ChannelLine, EpgProgram, Source, StreamKind};
+
+/// Compatibility API kept from the original skeleton (`core_smoke.rs`).
+pub struct M3uParser;
+
+impl M3uParser {
+    pub fn parse(playlist: &str) -> Result<Vec<Channel>, String> {
+        let channels = m3u::parse_playlist(playlist, "default");
+        if channels.is_empty() {
+            Err("no channels parsed".to_string())
+        } else {
+            Ok(channels)
+        }
+    }
+}
